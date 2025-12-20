@@ -5,12 +5,25 @@ with open('cleansed_corpus.txt', 'r', encoding='utf-8') as f:
     text = f.read()
 
 # 2. Tokenize (using split as per project requirements)
-tokens = text.split()
+raw_sentences = text.split('.')
+
+tokens = []
+for sentence in raw_sentences:
+    words = sentence.strip().split()
+    if len(words) > 0:
+        # Add 3 start tokens (padding) and 1 end token
+        # Padding is n-1 (4-1 = 3) for a 4-gram model
+        sentence_tokens = ['<s>', '<s>', '<s>'] + words + ['</s>']
+        tokens.extend(sentence_tokens)
 
 # 3. Limit Vocabulary (keeping top 300 words for this small corpus)
 vocab_size = 300
 counts = Counter(tokens)
 common_words = set([word for word, count in counts.most_common(vocab_size)])
+
+# Explicitly ensure special tokens are kept
+common_words.add('<s>')
+common_words.add('</s>')
 
 # Replace rare words with <UNK>
 tokens = [t if t in common_words else '<UNK>' for t in tokens]
