@@ -17,13 +17,13 @@ from main.evaluation import evaluate_test_set
 # ------------------------------
 # 1. Load tokens
 # ------------------------------
-with open("train.txt", "r", encoding="utf-8") as f:
+with open("data/train.txt", "r", encoding="utf-8") as f:
     train_tokens = f.read().split()
 
-with open("val.txt", "r", encoding="utf-8") as f:
+with open("data/val.txt", "r", encoding="utf-8") as f:
     val_tokens = f.read().split()
 
-with open("test.txt", "r", encoding="utf-8") as f:
+with open("data/test.txt", "r", encoding="utf-8") as f:
     test_tokens = f.read().split()
 
 V = len(set(train_tokens))

@@ -18,6 +18,6 @@ def predict_next_words(context, uni_probs, bi_probs, tri_probs, four_probs, lamb
             uni_probs, bi_probs, tri_probs, four_probs,
             lambdas
         )
-        for word in vocab
+        for word in vocab if word not in ['</s>', '<UNK>']
     }
     return nlargest(top_k, probs, key=probs.get)
