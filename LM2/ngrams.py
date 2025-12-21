@@ -31,14 +31,14 @@ with open("raw_corpus.txt", "r", encoding="utf-8") as f:
     raw_tokens = f.read().split()
 
 V = len(set(tokens))
-print('Vocabulary of cleansed set: ', V)
+# print('Vocabulary of cleansed set: ', V)
 
 V = len(set(raw_tokens))
-print('Vocabulary of raw set: ', V)
+# print('Vocabulary of raw set: ', V)
 
 total_cleansed = len(tokens)
-print("Total words in cleansed corpus:", total_cleansed)
+# print("Total words in cleansed corpus:", total_cleansed)
 
 total_raw = len(raw_tokens)
-print("Total words in raw corpus:", total_raw)
+# print("Total words in raw corpus:", total_raw)
 
