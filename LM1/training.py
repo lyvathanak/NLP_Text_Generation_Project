@@ -15,9 +15,9 @@ def load_tokens(path):
     with open(path, "r", encoding="utf-8") as f:
         return f.read().split()
 
-train_tokens = load_tokens("train.txt")
-valid_tokens = load_tokens("val.txt")
-test_tokens  = load_tokens("test.txt")
+train_tokens = load_tokens("data/train.txt")
+valid_tokens = load_tokens("data/val.txt")
+test_tokens  = load_tokens("data/test.txt")
 
 print("Train size:", len(train_tokens))
 print("Valid size:", len(valid_tokens))
@@ -33,8 +33,8 @@ VOCAB_SIZE = 5000
 word_counts = Counter(train_tokens)
 vocab = set(word for word, _ in word_counts.most_common(VOCAB_SIZE))
 vocab.update({'<UNK>', '<s>', '</s>'})
-
-print("Vocabulary size:", len(vocab))
+# vocab = set(train_tokens)
+# print("Vocabulary size:", len(vocab))
 
 
 # =====================================================
@@ -107,8 +107,10 @@ print("Test Perplexity:", ppl)
 # =====================================================
 def predict_next_word(user_input):
     tokens = replace_oov(user_input.split(), vocab)
+    # tokens = user_input.split() 
     
     # Pad with <s> to allow 4-gram even for short input
+    # context = ["<s>"] * max(0, 3 - len(tokens)) + tokens[-3:]
     padded_tokens = ['<s>', '<s>', '<s>'] + tokens
     history = padded_tokens[-3:]  # last 3 words
 
@@ -134,13 +136,18 @@ def predict_next_word(user_input):
                 if count > 0:
                     candidates[word] = count / unigrams[w1]
 
+        candidates = {word: prob for word, prob in candidates.items() if word not in ['<s>', '</s>']}
+
         if candidates:
             # return max(candidates, key=candidates.get), f"{n}-gram"
             top3 = nlargest(3, candidates, key=candidates.get)
             return top3, f"{n}-gram"
 
     # fallback to unigram
-    return unigrams.most_common(1)[0][0], "unigram"
+    # return unigrams.most_common(1)[0][0], "unigram"
+    top3 = [w for w, _ in unigrams.most_common(3) if w not in ['<s>', '</s>']]
+    return top3, "unigram"
+
 
 # =====================================================
 # 7. Interactive testing
