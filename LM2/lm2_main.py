@@ -41,12 +41,12 @@ fourgrams = get_ngrams(train_tokens, 4)
 # 3. Define candidate hyperparameters
 # ------------------------------
 
-candidate_ks = [0.1, 0.5, 1.0, 0.01, 0.15]
+candidate_ks = [0.1, 0.5, 1.0, 0.01, 0.15, 1]
 candidate_lambdas = [
-    # [0.25, 0.25, 0.25, 0.25],
-    # [0.1, 0.2, 0.3, 0.4],
+    [0.25, 0.25, 0.25, 0.25],
+    [0.1, 0.2, 0.3, 0.4],
     [0.05, 0.7, 0.1, 0.15], 
-    # [0, 1, 0, 0]
+    [0, 1, 0, 0]
 ]
 
 # candidate_ks = [round(0.1 * i, 2) for i in range(1, 11)]
@@ -65,22 +65,21 @@ best_k, best_lambda, best_ppl = find_best_hyperparameters(
 
 print("Best k:", best_k)
 print("Best lambdas:", best_lambda)
-print("Validation Perplexity:", best_ppl)
 
 # ------------------------------
-# 5. Evaluate on test set with best hyperparameters
-# ------------------------------
-
-test_ppl = evaluate_test_set(unigrams, bigrams, trigrams, fourgrams, test_tokens, best_k, best_lambda, V)
-print("Test Perplexity:", test_ppl)
-
-# ------------------------------
-# 6. Predict top-3 next words for user input
+# 5. Evaluate Perplexity on test set with best hyperparameters
 # ------------------------------
 uni_probs = compute_unigram_probs(unigrams, best_k, V)
 bi_probs  = compute_bigram_probs(bigrams, unigrams, best_k, V)
 tri_probs = compute_trigram_probs(trigrams, bigrams, best_k, V)
 four_probs= compute_fourgram_probs(fourgrams, trigrams, best_k, V)
+
+test_ppl = evaluate_test_set(test_tokens, lambda w1,w2,w3,w4: interpolated_prob(w1,w2,w3,w4, uni_probs, bi_probs, tri_probs, four_probs, best_lambda))
+print("Test Perplexity:", test_ppl)
+
+# ------------------------------
+# 6. Predict top-3 next words for user input
+# ------------------------------
 
 while True:
     user_input = input("Enter words (or 'exit' to quit): ")

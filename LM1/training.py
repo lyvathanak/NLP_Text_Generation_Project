@@ -1,4 +1,11 @@
+import sys
+import os
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 from collections import Counter
+from main.evaluation import evaluate_test_set
+from heapq import nlargest
 
 # =====================================================
 # 1. Load datasets from .txt files
@@ -91,6 +98,9 @@ def backoff_prob(history, word):
     # fallback to unigram
     return unigrams.get(word, 0) / total_unigrams
 
+# Evaluate perplexityon the test set
+ppl = evaluate_test_set(test_tokens, lambda w1,w2,w3,w4: backoff_prob([w1, w2, w3], w4))
+print("Test Perplexity:", ppl)
 
 # =====================================================
 # 6. Dynamic next-word prediction using LM1 back-off
@@ -125,7 +135,9 @@ def predict_next_word(user_input):
                     candidates[word] = count / unigrams[w1]
 
         if candidates:
-            return max(candidates, key=candidates.get), f"{n}-gram"
+            # return max(candidates, key=candidates.get), f"{n}-gram"
+            top3 = nlargest(3, candidates, key=candidates.get)
+            return top3, f"{n}-gram"
 
     # fallback to unigram
     return unigrams.most_common(1)[0][0], "unigram"
